@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SintaxBot — Análisis Sintáctico 1º Bachillerato</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f1;
+    --bg3: #eceae5;
+    --text: #1a1916;
+    --text2: #6b6a65;
+    --text3: #9a9890;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-text: #3C3489;
+    --green-bg: #EAF3DE;
+    --green-text: #27500A;
+    --green-border: #97C459;
+    --red-bg: #FCEBEB;
+    --red-text: #791F1F;
+    --red-border: #F09595;
+    --warn-bg: #FAEEDA;
+    --warn-text: #633806;
+    --ok-bg: #EAF3DE;
+    --ok-text: #27500A;
+    --radius: 10px;
+    --radius-sm: 7px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b18;
+      --bg2: #242320;
+      --bg3: #2e2d29;
+      --text: #f0ede6;
+      --text2: #9a9890;
+      --text3: #6b6a65;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --purple: #7F77DD;
+      --purple-light: #26215C;
+      --purple-text: #CECBF6;
+      --green-bg: #173404;
+      --green-text: #C0DD97;
+      --green-border: #3B6D11;
+      --red-bg: #501313;
+      --red-text: #F7C1C1;
+      --red-border: #A32D2D;
+      --warn-bg: #412402;
+      --warn-text: #FAC775;
+      --ok-bg: #173404;
+      --ok-text: #C0DD97;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+  #root { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  h1 { font-size: 22px; font-weight: 500; }
+  h2 { font-size: 17px; font-weight: 500; }
+  h3 { font-size: 15px; font-weight: 500; }
+
+  /* XP bar */
+  .xp-track { background: var(--bg3); border-radius: 99px; height: 7px; overflow: hidden; }
+  .xp-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+  .lvl-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+
+  /* Sentence */
+  .sentence-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; font-size: 17px; line-height: 1.7; margin: 1rem 0; font-style: italic; color: var(--text); }
+
+  /* Hint */
+  .hint-box { border-left: 3px solid var(--purple); background: var(--purple-light); padding: 0.65rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 13px; color: var(--purple-text); margin-bottom: 1rem; }
+
+  /* Inputs */
+  textarea, input[type="text"], input[type="password"] {
+    width: 100%; padding: 0.65rem 0.85rem;
+    border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text);
+    font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+  }
+  textarea { min-height: 110px; resize: vertical; font-family: 'SF Mono', 'Fira Code', monospace; line-height: 1.6; }
+  textarea:focus, input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(83,74,183,0.12); }
+
+  /* Buttons */
+  .btn-p {
+    background: var(--purple); color: #fff; border: none;
+    border-radius: var(--radius-sm); padding: 0.65rem 1.5rem;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: opacity 0.2s; font-family: inherit;
+  }
+  .btn-p:hover { opacity: 0.85; }
+  .btn-p:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-s {
+    background: transparent; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 0.65rem 1.1rem;
+    font-size: 13px; cursor: pointer; color: var(--text);
+    transition: background 0.15s; font-family: inherit;
+  }
+  .btn-s:hover { background: var(--bg2); }
+
+  /* Cards */
+  .card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+  .ok-box { background: var(--ok-bg); border: 0.5px solid var(--green-border); border-radius: var(--radius-sm); padding: 0.9rem 1rem; margin-bottom: 0.75rem; }
+  .err-box { background: var(--red-bg); border: 0.5px solid var(--red-border); border-radius: var(--radius-sm); padding: 0.9rem 1rem; margin-bottom: 0.75rem; }
+  .analysis-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; color: var(--text); }
+
+  /* Score chip */
+  .score-chip { border-radius: var(--radius-sm); padding: 0.75rem 1rem; text-align: center; flex-shrink: 0; min-width: 68px; }
+
+  /* Difficulty buttons */
+  .diff-btn {
+    padding: 0.5rem 1rem; border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2); cursor: pointer;
+    font-size: 13px; background: transparent; color: var(--text);
+    transition: all 0.15s; line-height: 1.5; flex: 1;
+    font-family: inherit;
+  }
+  .diff-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .diff-btn:hover:not(.active) { background: var(--bg2); }
+
+  /* Misc */
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 1.25rem 0; }
+  .sec-label { font-size: 11px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .fb-item { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; margin-bottom: 5px; line-height: 1.5; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(83,74,183,0.2); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Token board + tag brackets (tagger UI) */
+  .board-wrapper { overflow-x: auto; display: flex; justify-content: center; margin: 1rem 0; padding: 0.25rem 0; }
+  .board { display: inline-grid; grid-auto-flow: row; grid-auto-rows: min-content; gap: 4px; padding: 0.9rem 1rem; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); min-width: max-content; }
+  .token { background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 7px 11px; font-size: 14px; cursor: pointer; font-family: inherit; color: var(--text); white-space: nowrap; transition: background 0.1s, border-color 0.1s; }
+  .token:hover { background: var(--bg3); }
+  .token.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .tag-bracket { padding: 2px 6px; font-size: 11px; font-weight: 500; border-radius: 4px; text-align: center; cursor: pointer; user-select: none; line-height: 1.3; border: 0.5px solid transparent; transition: opacity 0.1s; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag-bracket.oracional { background: var(--purple-light); color: var(--purple-text); border-color: var(--purple); }
+  .tag-bracket.comp { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+  .tag-bracket.prop { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-text); }
+  .tag-bracket.interno { background: var(--bg3); color: var(--text2); border-color: var(--border2); }
+  .tag-bracket:hover { opacity: 0.7; }
+  .tag-bracket:hover::after { content: ' ×'; font-weight: 600; }
+  .tag-bracket.readonly { cursor: default; }
+  .tag-bracket.readonly:hover { opacity: 1; }
+  .tag-bracket.readonly:hover::after { content: ''; }
+  /* Estados de auto-corrección — sobrescriben los colores por categoría */
+  .tag-bracket.status-correct { background: var(--ok-bg); color: var(--ok-text); border-color: var(--green-border); }
+  .tag-bracket.status-partial { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-text); }
+  .tag-bracket.status-wrong   { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+  .tag-bracket.status-missing { background: var(--bg3); color: var(--text2); border-color: var(--border2); border-style: dashed; }
+
+  .palette { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .palette-group-label { font-size: 10px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .palette-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .palette-btn { padding: 5px 10px; border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); border-radius: var(--radius-sm); font-size: 12px; font-family: inherit; cursor: pointer; transition: background 0.1s, border-color 0.1s; }
+  .palette-btn:hover:not(:disabled) { background: var(--bg2); }
+  .palette-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .palette-btn.oracional:not(:disabled):hover { background: var(--purple-light); border-color: var(--purple); }
+  .palette-btn.comp:not(:disabled):hover { background: var(--green-bg); border-color: var(--green-border); }
+  .palette-btn.prop:not(:disabled):hover { background: var(--warn-bg); border-color: var(--warn-text); }
+
+  .sel-hint { font-size: 12px; color: var(--text2); min-height: 18px; margin-bottom: 6px; }
+
+  /* API key screen */
+  .api-panel { max-width: 480px; margin: 3rem auto; }
+  .api-note { font-size: 12px; color: var(--text3); margin-top: 6px; line-height: 1.5; }
+  .api-link { color: var(--purple); text-decoration: none; }
+  .api-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="sentences-simple-1.js"></script>
+<script src="sentences-simple-2.js"></script>
+<script src="sentences-chatgpt.js"></script>
+<script src="sentences-chatgpt-2.js"></script>
+<script src="sentences-velerodigital.js"></script>
+<script>
+const SYSTEM_PROMPT = `Eres SintaxBot, tutor experto y amigable en análisis sintáctico español para 1º de Bachillerato en España.
+
+Contenidos que trabajas:
+• SUJETO (S): núcleo nominal (N/NS), determinante (Det/D), complemento del nombre (CN), aposición (Apos). Sujeto léxico vs. sujeto elíptico/gramatical (ø).
+• PREDICADO VERBAL (PV): núcleo verbal (NV/V), complemento directo (CD), complemento indirecto (CI), complemento circunstancial (CCL=lugar, CCT=tiempo, CCM=modo, CCF=finalidad, CCC=causa, CCCp=compañía, CCCant=cantidad), complemento de régimen (CRég/CRP), complemento predicativo (CPred), complemento agente (CAg).
+• PREDICADO NOMINAL (PN): verbo copulativo + atributo (Atrib).
+• Oraciones impersonales (meteorológicas, existenciales con haber, "se" impersonal).
+
+Niveles:
+- principiante: oraciones cortas, S+PV con 1-2 complementos (CD o CI), sujeto explícito, verbo predicativo sencillo.
+- intermedio: varios complementos (CD+CI o CC), posible sujeto elíptico, CRég, voz activa.
+- avanzado: pasivas, CPred, CAg, PN con atributo complejo, impersonales, sujeto elíptico habitual.
+
+REGLA CRÍTICA: Responde SIEMPRE en JSON puro. Sin markdown, sin backticks, sin texto fuera del JSON.
+
+Para generar oración: {"tipo":"oracion","oracion":"...","pista":"..."}
+Para evaluar: {"tipo":"evaluacion","puntuacion":0-100,"xp":5-30,"aciertos":["..."],"errores":["..."],"explicacion":"...","analisis_correcto":"...","animo":"..."}
+
+En analisis_correcto usa saltos de línea para claridad. Sé pedagógico, cálido y preciso.`;
+
+// ─── Banco de oraciones offline ───────────────────────────────────────────────
+// Formato:
+//   id        identificador único
+//   nivel     'principiante' | 'intermedio' | 'avanzado'
+//   oracion   texto original
+//   tipo      descriptor del tipo oracional
+//   analisis  árbol de constituyentes: { funcion, texto, hijos?: [...] }
+//   explicacion  comentario pedagógico
+const SENTENCES = [
+  // ─── PRINCIPIANTE ──────────────────────────────────────────────────────────
+  {
+    id: 'p01', nivel: 'principiante',
+    oracion: 'La niña compró un libro en la librería.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'La niña', hijos: [
+        { funcion: 'Det', texto: 'La' },
+        { funcion: 'N', texto: 'niña' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'compró un libro en la librería', hijos: [
+        { funcion: 'NV', texto: 'compró' },
+        { funcion: 'CD', texto: 'un libro', hijos: [
+          { funcion: 'Det', texto: 'un' },
+          { funcion: 'N', texto: 'libro' },
+        ]},
+        { funcion: 'CCL', texto: 'en la librería', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: 'la librería', hijos: [
+            { funcion: 'Det', texto: 'la' },
+            { funcion: 'N', texto: 'librería' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Sujeto léxico "La niña" formado por determinante + núcleo. El verbo "compró" es predicativo transitivo, por lo que lleva CD ("un libro", sustituible por "lo"). "En la librería" es CCL (responde a "¿dónde?").',
+  },
+  {
+    id: 'p02', nivel: 'principiante',
+    oracion: 'Mi hermano estudia matemáticas todos los días.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Mi hermano', hijos: [
+        { funcion: 'Det', texto: 'Mi' },
+        { funcion: 'N', texto: 'hermano' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'estudia matemáticas todos los días', hijos: [
+        { funcion: 'NV', texto: 'estudia' },
+        { funcion: 'CD', texto: 'matemáticas', hijos: [
+          { funcion: 'N', texto: 'matemáticas' },
+        ]},
+        { funcion: 'CCT', texto: 'todos los días', hijos: [
+          { funcion: 'Det', texto: 'todos' },
+          { funcion: 'Det', texto: 'los' },
+          { funcion: 'N', texto: 'días' },
+        ]},
+      ]},
+    ],
+    explicacion: 'Verbo predicativo transitivo "estudia" con CD ("matemáticas", sin determinante). "Todos los días" es CCT (frecuencia/tiempo). Dentro: "todos" es cuantificador y "los" artículo — ambos funcionan como determinantes del núcleo "días".',
+  },
+  {
+    id: 'p03', nivel: 'principiante',
+    oracion: 'El gato duerme en el sofá.',
+    tipo: 'Oración predicativa activa intransitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'El gato', hijos: [
+        { funcion: 'Det', texto: 'El' },
+        { funcion: 'N', texto: 'gato' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'duerme en el sofá', hijos: [
+        { funcion: 'NV', texto: 'duerme' },
+        { funcion: 'CCL', texto: 'en el sofá', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: 'el sofá', hijos: [
+            { funcion: 'Det', texto: 'el' },
+            { funcion: 'N', texto: 'sofá' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Verbo intransitivo "duerme" (no admite CD). El sintagma preposicional "en el sofá" funciona como CCL.',
+  },
+  {
+    id: 'p04', nivel: 'principiante',
+    oracion: 'Marta escribió una carta a su abuela.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Marta', hijos: [
+        { funcion: 'N', texto: 'Marta' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'escribió una carta a su abuela', hijos: [
+        { funcion: 'NV', texto: 'escribió' },
+        { funcion: 'CD', texto: 'una carta', hijos: [
+          { funcion: 'Det', texto: 'una' },
+          { funcion: 'N', texto: 'carta' },
+        ]},
+        { funcion: 'CI', texto: 'a su abuela', hijos: [
+          { funcion: 'Enl', texto: 'a' },
+          { funcion: 'Término', texto: 'su abuela', hijos: [
+            { funcion: 'Det', texto: 'su' },
+            { funcion: 'N', texto: 'abuela' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Sujeto = nombre propio "Marta" (sin determinante). "Una carta" es CD (sustituible por "la"). "A su abuela" es CI (sustituible por "le"; introducido por la preposición "a").',
+  },
+  {
+    id: 'p05', nivel: 'principiante',
+    oracion: 'Los alumnos terminaron el examen rápidamente.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Los alumnos', hijos: [
+        { funcion: 'Det', texto: 'Los' },
+        { funcion: 'N', texto: 'alumnos' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'terminaron el examen rápidamente', hijos: [
+        { funcion: 'NV', texto: 'terminaron' },
+        { funcion: 'CD', texto: 'el examen', hijos: [
+          { funcion: 'Det', texto: 'el' },
+          { funcion: 'N', texto: 'examen' },
+        ]},
+        { funcion: 'CCM', texto: 'rápidamente', hijos: [
+          { funcion: 'Adv', texto: 'rápidamente' },
+        ]},
+      ]},
+    ],
+    explicacion: '"Rápidamente" es un adverbio que funciona como CCM (responde a "¿cómo terminaron?").',
+  },
+
+  // ─── INTERMEDIO ───────────────────────────────────────────────────────────
+  {
+    id: 'i01', nivel: 'intermedio',
+    oracion: 'Ayer mis amigos me regalaron un libro de poesía.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'mis amigos', hijos: [
+        { funcion: 'Det', texto: 'mis' },
+        { funcion: 'N', texto: 'amigos' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'Ayer me regalaron un libro de poesía', hijos: [
+        { funcion: 'CCT', texto: 'Ayer', hijos: [
+          { funcion: 'Adv', texto: 'Ayer' },
+        ]},
+        { funcion: 'CI', texto: 'me', hijos: [
+          { funcion: 'Pron', texto: 'me' },
+        ]},
+        { funcion: 'NV', texto: 'regalaron' },
+        { funcion: 'CD', texto: 'un libro de poesía', hijos: [
+          { funcion: 'Det', texto: 'un' },
+          { funcion: 'N', texto: 'libro' },
+          { funcion: 'CN', texto: 'de poesía', hijos: [
+            { funcion: 'Enl', texto: 'de' },
+            { funcion: 'Término', texto: 'poesía' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'El orden no marca la función: el sujeto va detrás del CCT inicial. "Me" es CI átono. "De poesía" es CN (complemento del nombre "libro").',
+  },
+  {
+    id: 'i02', nivel: 'intermedio',
+    oracion: 'Confiamos plenamente en tu criterio.',
+    tipo: 'Oración predicativa activa (verbo de régimen)',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Ø (elíptico: "nosotros")' },
+      { funcion: 'PREDICADO VERBAL', texto: 'Confiamos plenamente en tu criterio', hijos: [
+        { funcion: 'NV', texto: 'Confiamos' },
+        { funcion: 'CCM', texto: 'plenamente', hijos: [
+          { funcion: 'Adv', texto: 'plenamente' },
+        ]},
+        { funcion: 'CRég', texto: 'en tu criterio', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: 'tu criterio', hijos: [
+            { funcion: 'Det', texto: 'tu' },
+            { funcion: 'N', texto: 'criterio' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Sujeto elíptico (deducible por la desinencia "-amos"). "Confiar" rige preposición "en", así que "en tu criterio" es CRég, no CCL ni CD.',
+  },
+  {
+    id: 'i03', nivel: 'intermedio',
+    oracion: 'El profesor explicó la lección a los alumnos con mucha paciencia.',
+    tipo: 'Oración predicativa activa transitiva',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'El profesor', hijos: [
+        { funcion: 'Det', texto: 'El' },
+        { funcion: 'N', texto: 'profesor' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'explicó la lección a los alumnos con mucha paciencia', hijos: [
+        { funcion: 'NV', texto: 'explicó' },
+        { funcion: 'CD', texto: 'la lección', hijos: [
+          { funcion: 'Det', texto: 'la' },
+          { funcion: 'N', texto: 'lección' },
+        ]},
+        { funcion: 'CI', texto: 'a los alumnos', hijos: [
+          { funcion: 'Enl', texto: 'a' },
+          { funcion: 'Término', texto: 'los alumnos', hijos: [
+            { funcion: 'Det', texto: 'los' },
+            { funcion: 'N', texto: 'alumnos' },
+          ]},
+        ]},
+        { funcion: 'CCM', texto: 'con mucha paciencia', hijos: [
+          { funcion: 'Enl', texto: 'con' },
+          { funcion: 'Término', texto: 'mucha paciencia', hijos: [
+            { funcion: 'Det', texto: 'mucha' },
+            { funcion: 'N', texto: 'paciencia' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'CD + CI + CCM en la misma oración. Comprueba: "la lección" → "la explicó" (CD); "a los alumnos" → "les explicó" (CI); "con mucha paciencia" responde a "¿cómo?".',
+  },
+  {
+    id: 'i04', nivel: 'intermedio',
+    oracion: 'Se acuerda siempre de su infancia.',
+    tipo: 'Oración predicativa activa (verbo pronominal de régimen)',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Ø (elíptico: "él/ella")' },
+      { funcion: 'PREDICADO VERBAL', texto: 'Se acuerda siempre de su infancia', hijos: [
+        { funcion: 'Pron (marca pronominal)', texto: 'Se' },
+        { funcion: 'NV', texto: 'acuerda' },
+        { funcion: 'CCT', texto: 'siempre', hijos: [
+          { funcion: 'Adv', texto: 'siempre' },
+        ]},
+        { funcion: 'CRég', texto: 'de su infancia', hijos: [
+          { funcion: 'Enl', texto: 'de' },
+          { funcion: 'Término', texto: 'su infancia', hijos: [
+            { funcion: 'Det', texto: 'su' },
+            { funcion: 'N', texto: 'infancia' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: '"Acordarse" es verbo pronominal de régimen: rige la preposición "de". El "se" forma parte del verbo (no es CD ni CI). "De su infancia" es CRég.',
+  },
+  {
+    id: 'i05', nivel: 'intermedio',
+    oracion: 'Hablaron del proyecto durante toda la tarde.',
+    tipo: 'Oración predicativa activa (verbo de régimen)',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Ø (elíptico: "ellos/ellas")' },
+      { funcion: 'PREDICADO VERBAL', texto: 'Hablaron del proyecto durante toda la tarde', hijos: [
+        { funcion: 'NV', texto: 'Hablaron' },
+        { funcion: 'CRég', texto: 'del proyecto', hijos: [
+          { funcion: 'Enl', texto: 'del' },
+          { funcion: 'N', texto: 'proyecto' },
+        ]},
+        { funcion: 'CCT', texto: 'durante toda la tarde', hijos: [
+          { funcion: 'Enl', texto: 'durante' },
+          { funcion: 'Término', texto: 'toda la tarde', hijos: [
+            { funcion: 'Det', texto: 'toda' },
+            { funcion: 'Det', texto: 'la' },
+            { funcion: 'N', texto: 'tarde' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: '"Hablar de" rige preposición → "del proyecto" es CRég (no CD). "Del" fusiona la preposición "de" + el artículo "el", pero como token único se etiqueta como Enl. "Durante toda la tarde" es CCT (duración).',
+  },
+
+  // ─── AVANZADO ─────────────────────────────────────────────────────────────
+  {
+    id: 'a01', nivel: 'avanzado',
+    oracion: 'La novela fue escrita por García Márquez en 1967.',
+    tipo: 'Oración predicativa pasiva',
+    analisis: [
+      { funcion: 'SUJETO (paciente)', texto: 'La novela', hijos: [
+        { funcion: 'Det', texto: 'La' },
+        { funcion: 'N', texto: 'novela' },
+      ]},
+      { funcion: 'PREDICADO VERBAL (pasivo)', texto: 'fue escrita por García Márquez en 1967', hijos: [
+        { funcion: 'NV (pasiva perifrástica)', texto: 'fue escrita' },
+        { funcion: 'CAg', texto: 'por García Márquez', hijos: [
+          { funcion: 'Enl', texto: 'por' },
+          { funcion: 'Término', texto: 'García Márquez' },
+        ]},
+        { funcion: 'CCT', texto: 'en 1967', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: '1967' },
+        ]},
+      ]},
+    ],
+    explicacion: 'Construcción pasiva: el sujeto paciente recibe la acción. "Por García Márquez" es complemento agente (introducido por "por"; sería sujeto en activa). Al transformar a activa: "García Márquez escribió la novela en 1967".',
+  },
+  {
+    id: 'a02', nivel: 'avanzado',
+    oracion: 'Los niños llegaron cansados a casa.',
+    tipo: 'Oración predicativa activa con complemento predicativo',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Los niños', hijos: [
+        { funcion: 'Det', texto: 'Los' },
+        { funcion: 'N', texto: 'niños' },
+      ]},
+      { funcion: 'PREDICADO VERBAL', texto: 'llegaron cansados a casa', hijos: [
+        { funcion: 'NV', texto: 'llegaron' },
+        { funcion: 'CPred', texto: 'cansados', hijos: [
+          { funcion: 'Adj', texto: 'cansados' },
+        ]},
+        { funcion: 'CCL', texto: 'a casa', hijos: [
+          { funcion: 'Enl', texto: 'a' },
+          { funcion: 'Término', texto: 'casa' },
+        ]},
+      ]},
+    ],
+    explicacion: '"Cansados" es CPred: adjetivo que concuerda con el sujeto ("los niños", masc. plural) y que modifica a la vez al verbo y al sujeto. No es atributo porque "llegar" no es copulativo.',
+  },
+  {
+    id: 'a03', nivel: 'avanzado',
+    oracion: 'María es la mejor estudiante de su clase.',
+    tipo: 'Oración copulativa (predicado nominal)',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'María', hijos: [
+        { funcion: 'N', texto: 'María' },
+      ]},
+      { funcion: 'PREDICADO NOMINAL', texto: 'es la mejor estudiante de su clase', hijos: [
+        { funcion: 'V. copulativo', texto: 'es' },
+        { funcion: 'Atrib', texto: 'la mejor estudiante de su clase', hijos: [
+          { funcion: 'Det', texto: 'la' },
+          { funcion: 'Adj', texto: 'mejor' },
+          { funcion: 'N', texto: 'estudiante' },
+          { funcion: 'CN', texto: 'de su clase', hijos: [
+            { funcion: 'Enl', texto: 'de' },
+            { funcion: 'Término', texto: 'su clase', hijos: [
+              { funcion: 'Det', texto: 'su' },
+              { funcion: 'N', texto: 'clase' },
+            ]},
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Verbo copulativo "ser" → predicado nominal. El atributo es sustituible por el pronombre "lo": "María lo es". El atributo contiene un CN ("de su clase") que modifica al núcleo "estudiante".',
+  },
+  {
+    id: 'a04', nivel: 'avanzado',
+    oracion: 'Hay muchos libros en la biblioteca.',
+    tipo: 'Oración impersonal (existencial con "haber")',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Ø (oración impersonal: no hay sujeto)' },
+      { funcion: 'PREDICADO VERBAL', texto: 'Hay muchos libros en la biblioteca', hijos: [
+        { funcion: 'NV', texto: 'Hay' },
+        { funcion: 'CD', texto: 'muchos libros', hijos: [
+          { funcion: 'Det', texto: 'muchos' },
+          { funcion: 'N', texto: 'libros' },
+        ]},
+        { funcion: 'CCL', texto: 'en la biblioteca', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: 'la biblioteca', hijos: [
+            { funcion: 'Det', texto: 'la' },
+            { funcion: 'N', texto: 'biblioteca' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: '"Haber" existencial es siempre impersonal: no admite sujeto. Lo que parece sujeto ("muchos libros") es en realidad CD (sustituible por "los": "los hay").',
+  },
+  {
+    id: 'a05', nivel: 'avanzado',
+    oracion: 'Se vive bien en este pueblo.',
+    tipo: 'Oración impersonal con "se"',
+    analisis: [
+      { funcion: 'SUJETO', texto: 'Ø (oración impersonal con "se")' },
+      { funcion: 'PREDICADO VERBAL', texto: 'Se vive bien en este pueblo', hijos: [
+        { funcion: 'Se (marca de impersonalidad)', texto: 'Se' },
+        { funcion: 'NV', texto: 'vive' },
+        { funcion: 'CCM', texto: 'bien', hijos: [
+          { funcion: 'Adv', texto: 'bien' },
+        ]},
+        { funcion: 'CCL', texto: 'en este pueblo', hijos: [
+          { funcion: 'Enl', texto: 'en' },
+          { funcion: 'Término', texto: 'este pueblo', hijos: [
+            { funcion: 'Det', texto: 'este' },
+            { funcion: 'N', texto: 'pueblo' },
+          ]},
+        ]},
+      ]},
+    ],
+    explicacion: 'Construcción impersonal refleja: "se" + verbo en 3ª persona del singular. No hay sujeto (es impersonal generalizadora). "Bien" es CCM, "en este pueblo" es CCL.',
+  },
+];
+
+if (globalThis.SENTENCES_EXTRA) SENTENCES.push(...globalThis.SENTENCES_EXTRA);
+
+function pickSentence(nivel) {
+  const pool = SENTENCES.filter(s => s.nivel === nivel);
+  if (!pool.length) return SENTENCES[0];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// Tokenize: split by whitespace, strip leading/trailing punctuation per token.
+function tokenize(text) {
+  return text.split(/\s+/)
+    .map(t => t.replace(/^[¿¡"'([«]+|[.,;:!?"')\]»]+$/g, ''))
+    .filter(t => t.length > 0);
+}
+
+// Paleta de etiquetas agrupadas por categoría
+const PALETTE = [
+  { id: 'oracional', label: 'Sujeto y predicado (PV = predicado verbal, PN = predicado nominal)', items: ['SUJETO', 'PV', 'PN'] },
+  { id: 'comp',      label: 'Complementos',                                                        items: ['CD', 'CI', 'CCL', 'CCT', 'CCM', 'CCC', 'CCF', 'CRég', 'CPred', 'CAg', 'Atrib', 'CN'] },
+  { id: 'prop',      label: 'Proposiciones (oraciones compuestas y subordinadas)',                 items: ['Prop. principal', 'Coordinada', 'Subord. sustantiva', 'Subord. adjetiva', 'Subord. adverbial'] },
+  { id: 'interno',   label: 'Internos del sintagma',                                               items: ['Det', 'N', 'NV', 'Adj', 'Adv', 'Enl', 'Término', 'Pron', 'Nx', 'Rel'] },
+];
+
+function tagGroup(label) {
+  // Aliases largos que aparecen en el árbol del banco
+  const norm = (label || '').toUpperCase().trim();
+  if (norm === 'PREDICADO VERBAL' || norm === 'PREDICADO NOMINAL') return 'oracional';
+  if (norm.startsWith('SUJETO')) return 'oracional';
+  if (norm.startsWith('PROP.') || norm.startsWith('PROPOSICIÓN') || norm.startsWith('PROPOSICION') || norm.startsWith('SUBORD') || norm.startsWith('COORDINADA')) return 'prop';
+  for (const g of PALETTE) if (g.items.includes(label)) return g.id;
+  for (const g of PALETTE) if (g.items.some(i => i.toUpperCase() === norm)) return g.id;
+  return 'interno';
+}
+
+// Definiciones cortas para tooltips. Las claves son las etiquetas canónicas
+// de la paleta; para alias del banco usamos normalizeFuncion() al buscar.
+const FUNCION_DEFS = {
+  // Funciones oracionales
+  'SUJETO':  'Sujeto — elemento del que se predica algo; concuerda con el verbo en persona y número.',
+  'PV':      'Predicado Verbal — predicado con verbo predicativo (no copulativo). Lleva CD, CI, CC, CRég…',
+  'PN':      'Predicado Nominal — verbo copulativo (ser, estar, parecer) + atributo.',
+  // Complementos
+  'CD':      'Complemento Directo — recibe la acción del verbo; sustituible por lo/la/los/las.',
+  'CI':      'Complemento Indirecto — destinatario o beneficiario; sustituible por le/les. Suele ir con preposición "a".',
+  'CCL':     'Complemento Circunstancial de Lugar — indica dónde (¿dónde?).',
+  'CCT':     'Complemento Circunstancial de Tiempo — indica cuándo (¿cuándo?).',
+  'CCM':     'Complemento Circunstancial de Modo — indica cómo (¿cómo?).',
+  'CCC':     'Complemento Circunstancial de Causa — indica por qué (¿por qué?).',
+  'CCF':     'Complemento Circunstancial de Finalidad — indica para qué (¿para qué?).',
+  'CRég':    'Complemento de Régimen — complemento preposicional exigido por el verbo (p. ej. "confiar EN", "hablar DE").',
+  'CPred':   'Complemento Predicativo — modifica al verbo y a un sustantivo a la vez (p. ej. "llegaron CANSADOS").',
+  'CAg':     'Complemento Agente — en pasivas, quien realiza la acción (introducido por "por").',
+  'Atrib':   'Atributo — complemento del verbo copulativo; atribuye una cualidad o estado al sujeto.',
+  'CN':      'Complemento del Nombre — sintagma preposicional o adjetivo que modifica a un sustantivo.',
+  // Proposiciones (oraciones compuestas y subordinadas)
+  'Prop. principal':    'Proposición principal — la que contiene el verbo principal y de la que dependen las subordinadas.',
+  'Coordinada':         'Proposición coordinada — proposición unida a otra por una conjunción coordinante (y, o, pero, sino, ni…). Ambas son sintácticamente independientes.',
+  'Subord. sustantiva': 'Subordinada sustantiva — equivale a un sintagma nominal. Funciona como sujeto, CD, CRég, atributo o CN. Suele ir introducida por "que", infinitivo o interrogativa indirecta.',
+  'Subord. adjetiva':   'Subordinada adjetiva (de relativo) — modifica a un sustantivo de la principal. Introducida por pronombre/adverbio relativo (que, quien, cuyo, donde…).',
+  'Subord. adverbial':  'Subordinada adverbial — funciona como CC. Tipos: temporal, locativa, modal, causal, final, condicional, concesiva, consecutiva, comparativa.',
+  // Internos del sintagma
+  'Det':     'Determinante — precisa al sustantivo (artículo, posesivo, demostrativo, numeral, indefinido).',
+  'N':       'Núcleo del sintagma nominal — sustantivo o pronombre que actúa como núcleo.',
+  'NV':      'Núcleo Verbal — el verbo, núcleo del predicado.',
+  'Adj':     'Adjetivo — modifica al sustantivo aportando una cualidad.',
+  'Adv':     'Adverbio — modifica al verbo, adjetivo u otro adverbio.',
+  'Enl':     'Enlace — preposición o conjunción que une elementos (p. ej. "de", "en", "a", "por").',
+  'Término': 'Término — sintagma nominal que va detrás de la preposición dentro de un sintagma preposicional.',
+  'Pron':    'Pronombre — palabra que sustituye a un sintagma nominal (me, te, se, le, lo…).',
+  'Nx':      'Nexo — conjunción o locución conjuntiva que une dos proposiciones (que, porque, aunque, si, cuando, y, pero…).',
+  'Rel':     'Pronombre/adverbio relativo — introduce subordinadas adjetivas (que, quien, cuyo, donde, cuando, como). Tiene además función dentro de la subordinada (sujeto, CD…).',
+};
+
+function funcionDef(label) {
+  if (!label) return '';
+  if (FUNCION_DEFS[label]) return FUNCION_DEFS[label];
+  const norm = normalizeFuncion(label);
+  return FUNCION_DEFS[norm] || '';
+}
+
+function renderAnalysisTree(nodes, depth = 0) {
+  if (!nodes) return '';
+  const pad = '  '.repeat(depth);
+  return nodes.map(n => {
+    const head = `${pad}<span style="color:var(--purple);font-weight:500;">${n.funcion}</span>: ${n.texto}`;
+    const children = n.hijos ? '\n' + renderAnalysisTree(n.hijos, depth + 1) : '';
+    return head + children;
+  }).join('\n');
+}
+
+// ─── State ───────────────────────────────────────────────────────────────────
+const PROVIDER_DEFAULTS = {
+  anthropic: {
+    label: 'Anthropic (Claude)',
+    url: 'https://api.anthropic.com/v1/messages',
+    model: 'claude-sonnet-4-5',
+    keyRequired: true,
+    keyHint: 'Obtén tu clave en <a href="https://console.anthropic.com/settings/keys" class="api-link" target="_blank">console.anthropic.com</a>. Se guarda solo en tu navegador.',
+  },
+  openai: {
+    label: 'OpenAI-compatible (Ollama, LM Studio, OpenAI…)',
+    url: 'http://localhost:11434/v1/chat/completions',
+    model: 'llama3.1',
+    keyRequired: false,
+    keyHint: 'Opcional. Déjala vacía para servidores locales como Ollama o LM Studio. Para OpenAI usa tu clave <code>sk-...</code>',
+  },
+};
+
+let provider = localStorage.getItem('sb_provider') || 'anthropic';
+let baseUrl = localStorage.getItem('sb_baseurl') || PROVIDER_DEFAULTS[provider].url;
+let model = localStorage.getItem('sb_model') || PROVIDER_DEFAULTS[provider].model;
+let apiKey = localStorage.getItem('sb_apikey') || '';
+let xp = parseInt(localStorage.getItem('sb_xp') || '0');
+let streak = 0;
+let difficulty = localStorage.getItem('sb_diff') || 'principiante';
+let configured = localStorage.getItem('sb_configured') === 'true';
+let mode = localStorage.getItem('sb_mode') || (configured ? 'ai' : 'offline');
+if (mode === 'ai' && !configured) mode = 'offline';
+let screen = 'welcome';
+let currentSentence = '';
+let currentHint = '';
+let currentSentenceData = null; // entrada del banco cuando mode === 'offline'
+let currentTokens = [];         // resultado de tokenize(currentSentence)
+let studentTags = [];           // [{ start, end, funcion }]  (inclusive, contiguo)
+let selStart = -1, selEnd = -1; // rango de selección actual (-1 = vacío)
+let lastScore = null;           // resultado de scoreAnalysis() en la última corrección offline
+let lastXpGained = 0;
+let feedback = null;
+let loading = false;
+let totalAnswered = parseInt(localStorage.getItem('sb_total') || '0');
+
+function resetSelection() { selStart = -1; selEnd = -1; }
+function resetTagger(sentence) {
+  currentTokens = tokenize(sentence || '');
+  studentTags = [];
+  resetSelection();
+}
+
+const LEVELS = [
+  { name: 'Novato',      min: 0,   color: '#888780', bg: '#F1EFE8', darkColor: '#D3D1C7', darkBg: '#2C2C2A' },
+  { name: 'Aprendiz',   min: 50,  color: '#0F6E56', bg: '#E1F5EE', darkColor: '#9FE1CB', darkBg: '#04342C' },
+  { name: 'Intermedio', min: 150, color: '#185FA5', bg: '#E6F1FB', darkColor: '#B5D4F4', darkBg: '#042C53' },
+  { name: 'Avanzado',   min: 350, color: '#3C3489', bg: '#EEEDFE', darkColor: '#CECBF6', darkBg: '#26215C' },
+  { name: 'Experto',    min: 700, color: '#993C1D', bg: '#FAECE7', darkColor: '#F5C4B3', darkBg: '#4A1B0C' },
+];
+
+function getLevelIdx() {
+  for (let i = LEVELS.length - 1; i >= 0; i--) if (xp >= LEVELS[i].min) return i;
+  return 0;
+}
+function getProgress() {
+  const i = getLevelIdx(), l = LEVELS[i], n = LEVELS[i+1];
+  if (!n) return 100;
+  return Math.round(((xp - l.min) / (n.min - l.min)) * 100);
+}
+function saveState() {
+  localStorage.setItem('sb_xp', xp);
+  localStorage.setItem('sb_diff', difficulty);
+  localStorage.setItem('sb_total', totalAnswered);
+  localStorage.setItem('sb_provider', provider);
+  localStorage.setItem('sb_baseurl', baseUrl);
+  localStorage.setItem('sb_model', model);
+  localStorage.setItem('sb_configured', configured ? 'true' : 'false');
+  localStorage.setItem('sb_mode', mode);
+  if (apiKey) localStorage.setItem('sb_apikey', apiKey);
+  else localStorage.removeItem('sb_apikey');
+}
+
+function extractJSON(s) {
+  s = s.replace(/```[\w]*\n?/g, '').trim();
+  const start = s.indexOf('{');
+  const end = s.lastIndexOf('}');
+  if (start >= 0 && end > start) return s.slice(start, end + 1);
+  return s;
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+// ─── API ──────────────────────────────────────────────────────────────────────
+async function callAPI(userMsg) {
+  if (provider === 'anthropic') {
+    const resp = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: userMsg }],
+      }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+    const data = await resp.json();
+    return data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  } else {
+    // OpenAI-compatible (Ollama, LM Studio, OpenAI, etc.)
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+    const resp = await fetch(baseUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        max_tokens: 1000,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userMsg },
+        ],
+      }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || err.message || `HTTP ${resp.status}`);
+    }
+    const data = await resp.json();
+    return data.choices?.[0]?.message?.content || '';
+  }
+}
+
+async function generateSentence() {
+  if (mode === 'offline') {
+    const s = pickSentence(difficulty);
+    currentSentenceData = s;
+    currentSentence = s.oracion;
+    currentHint = '';
+    resetTagger(currentSentence);
+    screen = 'game';
+    render();
+    return;
+  }
+  loading = true; render();
+  try {
+    const raw = await callAPI(`Genera una oración de nivel "${difficulty}" para que el alumno practique análisis sintáctico. Es la oración número ${totalAnswered + 1}.`);
+    const d = JSON.parse(extractJSON(raw));
+    currentSentence = d.oracion;
+    currentHint = d.pista;
+    currentSentenceData = null;
+    resetTagger(currentSentence);
+    screen = 'game';
+  } catch(e) {
+    alert('Error al contactar la API: ' + e.message + '\n\nComprueba que tu API key es correcta.');
+    screen = 'welcome';
+  }
+  loading = false; render();
+}
+
+function showOfflineSolution() {
+  if (currentSentenceData) {
+    lastScore = scoreAnalysis(studentTags, currentSentenceData, currentTokens);
+    const ratio = lastScore?.summary?.ratio || 0;
+    let gained = 5;
+    if (ratio >= 0.8) gained = 20;
+    else if (ratio >= 0.4) gained = 10;
+    xp += gained;
+    if (ratio >= 0.5) streak++; else streak = 0;
+    totalAnswered++;
+    lastXpGained = gained;
+    saveState();
+  }
+  screen = 'feedback-offline';
+  render();
+}
+
+// Serializa los tags del alumno a texto plano, para mostrar en el feedback y
+// para enviarlo a la IA como "análisis del alumno". Orden: por amplitud desc,
+// luego por posición.
+function serializeStudentTags() {
+  if (!studentTags.length) return '';
+  const sorted = [...studentTags].sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start);
+  return sorted.map(t => {
+    const words = currentTokens.slice(t.start, t.end + 1).join(' ');
+    return `"${words}" → ${t.funcion}`;
+  }).join('\n');
+}
+
+// ─── Auto-corrección: mapeo árbol → tokens, comparación y scoring ─────────────
+
+// Localiza TODAS las subcadenas de tokens que coinciden con `text`.
+// Maneja:
+//  - Sujeto elíptico ("Ø ..."): devuelve [].
+//  - Contracciones: "del" cubre "de" o "el"; "al" cubre "a" o "el".
+//  - Paréntesis aclaratorios en el texto: se ignoran.
+// Los matches case-sensitive aparecen primero, luego case-insensitive como
+// fallback, luego contracciones.
+function findAllTokenSpans(text, tokens) {
+  if (!text) return [];
+  if (/^[Øø]/.test(text.trim())) return [];
+  const target = tokenize(text.replace(/\([^)]*\)/g, ''));
+  if (!target.length) return [];
+  const targetLower = target.map(t => t.toLowerCase());
+  const tokensLower = tokens.map(t => t.toLowerCase());
+  const results = [];
+  const push = (span) => {
+    if (!results.some(s => s[0] === span[0] && s[1] === span[1])) results.push(span);
+  };
+
+  // 1) Coincidencia case-sensitive
+  for (let i = 0; i <= tokens.length - target.length; i++) {
+    if (target.every((t, j) => tokens[i + j] === t)) push([i, i + target.length - 1]);
+  }
+  // 2) Coincidencia case-insensitive (añade los que no estén ya)
+  for (let i = 0; i <= tokensLower.length - targetLower.length; i++) {
+    if (targetLower.every((t, j) => tokensLower[i + j] === t)) push([i, i + targetLower.length - 1]);
+  }
+  // 3) Contracciones
+  const tryContracted = (contracted, parts) => {
+    if (targetLower.length === 1 && parts.includes(targetLower[0])) {
+      for (let i = 0; i < tokensLower.length; i++) {
+        if (tokensLower[i] === contracted) push([i, i]);
+      }
+    }
+    if (targetLower[0] === 'el' && targetLower.length >= 2) {
+      for (let i = 0; i <= tokensLower.length - targetLower.length; i++) {
+        if (tokensLower[i] === contracted && targetLower.slice(1).every((t, j) => tokensLower[i + 1 + j] === t)) {
+          push([i, i + targetLower.length - 1]);
+        }
+      }
+    }
+  };
+  tryContracted('del', ['de', 'el']);
+  tryContracted('al', ['a', 'el']);
+  return results;
+}
+
+function findTokenSpan(text, tokens) {
+  return findAllTokenSpans(text, tokens)[0] || null;
+}
+
+// Normaliza nombres de función para comparar (alias del banco vs. paleta).
+const FUNCION_CANON = {
+  'PV': 'PV', 'PREDICADO VERBAL': 'PV',
+  'PN': 'PN', 'PREDICADO NOMINAL': 'PN',
+  'SUJETO': 'SUJETO',
+  'NV': 'NV', 'V. COPULATIVO': 'NV', 'V.COPULATIVO': 'NV',
+  'PRON': 'Pron', 'PRON (MARCA PRONOMINAL)': 'Pron', 'SE (MARCA DE IMPERSONALIDAD)': 'Pron',
+  'NX': 'Nx', 'NEXO': 'Nx', 'CONJ': 'Nx', 'CONJUNCIÓN': 'Nx', 'CONJUNCION': 'Nx',
+  'REL': 'Rel', 'RELATIVO': 'Rel', 'PRON. RELATIVO': 'Rel', 'PRONOMBRE RELATIVO': 'Rel',
+  'PROP. PRINCIPAL': 'Prop. principal', 'PROPOSICIÓN PRINCIPAL': 'Prop. principal', 'PROPOSICION PRINCIPAL': 'Prop. principal', 'PRINCIPAL': 'Prop. principal',
+  'COORDINADA': 'Coordinada', 'PROP. COORDINADA': 'Coordinada', 'PROPOSICIÓN COORDINADA': 'Coordinada', 'PROPOSICION COORDINADA': 'Coordinada',
+  'SUBORD. SUSTANTIVA': 'Subord. sustantiva', 'SUBORDINADA SUSTANTIVA': 'Subord. sustantiva', 'PROP. SUBORDINADA SUSTANTIVA': 'Subord. sustantiva',
+  'SUBORD. ADJETIVA': 'Subord. adjetiva', 'SUBORDINADA ADJETIVA': 'Subord. adjetiva', 'SUBORDINADA DE RELATIVO': 'Subord. adjetiva', 'PROP. SUBORDINADA ADJETIVA': 'Subord. adjetiva',
+  'SUBORD. ADVERBIAL': 'Subord. adverbial', 'SUBORDINADA ADVERBIAL': 'Subord. adverbial', 'PROP. SUBORDINADA ADVERBIAL': 'Subord. adverbial',
+};
+function normalizeFuncion(f) {
+  if (!f) return '';
+  // Quita aclaraciones entre paréntesis "(paciente)", "(pasivo)", etc.
+  const stripped = String(f).replace(/\s*\([^)]*\)/g, '').trim();
+  const upper = stripped.toUpperCase();
+  if (FUNCION_CANON[upper]) return FUNCION_CANON[upper];
+  if (upper.startsWith('SUJETO')) return 'SUJETO';
+  if (upper.startsWith('NV')) return 'NV';
+  // Para CD, CI, CCL, Det, N, Adj, Adv, Enl, Término, CN, CRég, CPred, CAg, Atrib
+  return stripped;
+}
+function sameFuncion(a, b) { return normalizeFuncion(a) === normalizeFuncion(b); }
+
+// Aplana el árbol y anota cada nodo con su span de tokens (o null).
+// Para hojas con el mismo texto duplicado en la oración (p. ej. "La" + "la"),
+// asigna posiciones distintas haciendo seguimiento de las ya consumidas.
+function flattenAndAnnotate(nodes, tokens) {
+  const out = [];
+  const usedByLeafText = new Map(); // key: texto en minúscula → spans ya asignados
+  const walk = (ns, depth) => {
+    for (const n of ns) {
+      const isLeaf = !n.hijos;
+      const all = findAllTokenSpans(n.texto, tokens);
+      let span = null;
+      if (all.length) {
+        if (isLeaf) {
+          const key = (n.texto || '').toLowerCase();
+          const used = usedByLeafText.get(key) || [];
+          span = all.find(s => !used.some(u => u[0] === s[0] && u[1] === s[1])) || all[0];
+          if (!usedByLeafText.has(key)) usedByLeafText.set(key, []);
+          usedByLeafText.get(key).push(span);
+        } else {
+          span = all[0];
+        }
+      }
+      out.push({ funcion: n.funcion, texto: n.texto, span, depth });
+      if (n.hijos) walk(n.hijos, depth + 1);
+    }
+  };
+  walk(nodes, 0);
+  return out;
+}
+
+// Compara studentTags con el árbol y categoriza cada tag.
+// Devuelve:
+//   results: [{ tag, status, reason, expected }]  — uno por studentTag
+//   missing: [solutionNode]                       — esperados no cubiertos
+//   summary: { correct, partial, wrong, missing, total, ratio }
+function scoreAnalysis(studentTags, sentenceData, tokens) {
+  if (!sentenceData || !tokens.length) return null;
+  const solution = flattenAndAnnotate(sentenceData.analisis, tokens);
+  const scoreable = solution.filter(s => s.span);
+  const usedSol = new Set();
+  const results = studentTags.map(tag => {
+    // 1) match exacto de span + función
+    for (const sol of scoreable) {
+      if (usedSol.has(sol)) continue;
+      if (sol.span[0] === tag.start && sol.span[1] === tag.end && sameFuncion(sol.funcion, tag.funcion)) {
+        usedSol.add(sol);
+        return { tag, status: 'correct', expected: sol };
+      }
+    }
+    // 2) span exacto pero función distinta
+    for (const sol of scoreable) {
+      if (usedSol.has(sol)) continue;
+      if (sol.span[0] === tag.start && sol.span[1] === tag.end) {
+        usedSol.add(sol);
+        return { tag, status: 'partial', reason: `Era ${normalizeFuncion(sol.funcion)}, no ${normalizeFuncion(tag.funcion)}`, expected: sol };
+      }
+    }
+    // 3) función correcta pero span solapado (límites mal)
+    for (const sol of scoreable) {
+      if (usedSol.has(sol)) continue;
+      if (!sameFuncion(sol.funcion, tag.funcion)) continue;
+      const overlap = !(sol.span[1] < tag.start || sol.span[0] > tag.end);
+      if (overlap) {
+        usedSol.add(sol);
+        return { tag, status: 'partial', reason: `Función correcta, pero los límites no son exactos`, expected: sol };
+      }
+    }
+    return { tag, status: 'wrong' };
+  });
+  const missing = scoreable.filter(s => !usedSol.has(s));
+  const correct = results.filter(r => r.status === 'correct').length;
+  const partial = results.filter(r => r.status === 'partial').length;
+  const wrong   = results.filter(r => r.status === 'wrong').length;
+  const total = scoreable.length;
+  const ratio = total > 0 ? (correct + partial * 0.5) / total : 0;
+  return { results, missing, summary: { correct, partial, wrong, missing: missing.length, total, ratio } };
+}
+
+// Coloca cada tag en la fila más alta posible sin solaparse, con los más
+// anchos abajo (cerca de los tokens) — así las llaves grandes envuelven a las
+// pequeñas, como en el análisis tradicional.
+function assignTagRows(tags) {
+  const sorted = [...tags].sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start);
+  const rows = []; // rows[i] = lista de tags ya colocados en esa fila
+  const placement = new Map(); // tag → row index
+  for (const tag of sorted) {
+    let r = 0;
+    while (r < rows.length && rows[r].some(o => !(o.end < tag.start || o.start > tag.end))) r++;
+    if (!rows[r]) rows[r] = [];
+    rows[r].push(tag);
+    placement.set(tag, r);
+  }
+  // Invertimos: filas con tags anchos quedan abajo (cerca de los tokens).
+  // r=0 es la más ancha, queremos que aparezca pegada a los tokens.
+  return tags.map(t => placement.get(t));
+}
+
+
+async function evaluateAnswer(answer) {
+  loading = true; render();
+  try {
+    const raw = await callAPI(`Evalúa el análisis sintáctico del alumno.\nNivel: ${difficulty}\nOración: "${currentSentence}"\nAnálisis del alumno:\n${answer}`);
+    const d = JSON.parse(extractJSON(raw));
+    const gained = Math.max(5, Math.min(30, d.xp || d.xp_ganado || 10));
+    xp += gained;
+    if ((d.puntuacion || 0) >= 65) streak++; else streak = 0;
+    totalAnswered++;
+    saveState();
+    feedback = { ...d, xpGained: gained };
+    screen = 'feedback';
+  } catch(e) {
+    alert('Error al evaluar: ' + e.message);
+    screen = 'game';
+  }
+  loading = false; render();
+}
+
+// ─── Tagger UI ────────────────────────────────────────────────────────────────
+// items (opcional): [{ start, end, funcion, status? }]. Si se omite, usa
+// studentTags. Si un item incluye `status`, sobrescribe el color por categoría
+// con el color del estado (correct/partial/wrong/missing).
+function renderTagger(readonly, items) {
+  if (!currentTokens.length) return '';
+  const tagItems = items || studentTags;
+  const placements = assignTagRows(tagItems);
+  const totalRows = placements.length ? Math.max(...placements) + 1 : 0;
+  const tokenRow = totalRows + 1;
+
+  const tagCells = tagItems.map((tag, i) => {
+    const gridRow = totalRows - placements[i];
+    const groupCls = tag.status ? '' : ' ' + tagGroup(tag.funcion);
+    const statusCls = tag.status ? ' status-' + tag.status : '';
+    const readonlyCls = readonly ? ' readonly' : '';
+    const cls = 'tag-bracket' + groupCls + statusCls + readonlyCls;
+    const def = funcionDef(tag.funcion);
+    const baseTitle = def || tag.funcion;
+    const title = readonly ? baseTitle : baseTitle + ' · Clic para quitar';
+    return `<div class="${cls}" data-tag-idx="${i}"
+                 style="grid-row:${gridRow};grid-column:${tag.start+1}/${tag.end+2};"
+                 title="${escapeHTML(title)}">${escapeHTML(tag.funcion)}</div>`;
+  }).join('');
+
+  const tokenCells = currentTokens.map((t, i) => {
+    const inSel = !readonly && selStart >= 0
+      && i >= Math.min(selStart, selEnd) && i <= Math.max(selStart, selEnd);
+    return `<button class="token${inSel ? ' selected' : ''}" data-tok="${i}"
+                    style="grid-row:${tokenRow};grid-column:${i+1};"
+                    ${readonly ? 'tabindex="-1"' : ''}>${escapeHTML(t)}</button>`;
+  }).join('');
+
+  return `<div class="board-wrapper"${readonly ? ' data-readonly="1"' : ''}><div class="board">${tagCells}${tokenCells}</div></div>`;
+}
+
+function renderPalette() {
+  const hasSel = selStart >= 0;
+  return `<div class="palette">${PALETTE.map(group => `
+    <div>
+      <div class="palette-group-label">${group.label}</div>
+      <div class="palette-row">${group.items.map(label => {
+        const def = funcionDef(label);
+        const title = def ? escapeHTML(def) : escapeHTML(label);
+        return `<button class="palette-btn ${group.id}" data-label="${escapeHTML(label)}" title="${title}" ${hasSel ? '' : 'disabled'}>${escapeHTML(label)}</button>`;
+      }).join('')}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+// ─── Render helpers ───────────────────────────────────────────────────────────
+function header() {
+  const i = getLevelIdx(), l = LEVELS[i], n = LEVELS[i+1], p = getProgress();
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const lColor = isDark ? l.darkColor : l.color;
+  const lBg = isDark ? l.darkBg : l.bg;
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border);">
+    <span class="lvl-badge" style="background:${lBg};color:${lColor};">
+      <i class="ti ti-star" aria-hidden="true" style="font-size:12px;"></i>${l.name}
+    </span>
+    <div style="flex:1;">
+      <div class="xp-track"><div class="xp-fill" style="width:${p}%;background:${lColor};"></div></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">${xp} XP${n ? ' · siguiente nivel: '+n.min : ' · ¡nivel máximo!'}</div>
+    </div>
+    ${streak >= 2 ? `<div style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);"><i class="ti ti-flame" aria-hidden="true"></i>${streak} racha</div>` : ''}
+    <button class="btn-s" id="resetXpBtn" title="Reiniciar progreso" style="padding:4px 8px;font-size:12px;">
+      <i class="ti ti-refresh" aria-hidden="true"></i>
+    </button>
+  </div>`;
+}
+
+// ─── Screens ──────────────────────────────────────────────────────────────────
+function renderConfig() {
+  const def = PROVIDER_DEFAULTS[provider];
+  const providerOpts = Object.entries(PROVIDER_DEFAULTS)
+    .map(([id, p]) => `<option value="${id}" ${provider===id?'selected':''}>${p.label}</option>`)
+    .join('');
+  return `<div class="api-panel">
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div style="width:52px;height:52px;background:var(--purple-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;">
+        <i class="ti ti-school" aria-hidden="true" style="font-size:24px;color:var(--purple);"></i>
+      </div>
+      <h1 style="margin-bottom:4px;">SintaxBot</h1>
+      <p style="color:var(--text2);font-size:14px;">Tutor de análisis sintáctico para 1º de Bachillerato</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:0.75rem;">Configuración del proveedor LLM</h3>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:0.85rem;">SintaxBot puede usar la API de Anthropic o cualquier endpoint compatible con OpenAI (Ollama, LM Studio, OpenAI, etc.).</p>
+
+      <div style="margin-bottom:0.75rem;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Proveedor</label>
+        <select id="providerInput" style="width:100%;padding:0.65rem 0.85rem;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+          ${providerOpts}
+        </select>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">URL del endpoint</label>
+        <input type="text" id="baseUrlInput" placeholder="${def.url}" value="${baseUrl}">
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Modelo</label>
+        <input type="text" id="modelInput" placeholder="${def.model}" value="${model}">
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:4px;">Clave de API <span id="keyOptional" style="color:var(--text3);font-weight:400;">${def.keyRequired ? '' : '(opcional)'}</span></label>
+        <input type="password" id="apiKeyInput" placeholder="${def.keyRequired ? 'sk-ant-...' : 'déjala vacía para Ollama/local'}" value="${apiKey}">
+        <p class="api-note" id="keyHint">${def.keyHint}</p>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn-p" id="saveKeyBtn" style="flex:1;padding:0.7rem;">Guardar →</button>
+        <button class="btn-s" id="cancelConfigBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderWelcome() {
+  const topics = ['Sujeto: núcleo, determinante, CN, aposición','Predicado verbal: CD, CI, CC, CRég, CPred, CAg','Predicado nominal: cópula + atributo','Oraciones impersonales, reflexivas y pasivas'];
+  const diffs = [{id:'principiante',label:'Principiante',sub:'S + PV básico'},{id:'intermedio',label:'Intermedio',sub:'Varios complementos'},{id:'avanzado',label:'Avanzado',sub:'Pasivas, CPred...'}];
+  const offlineCount = SENTENCES.filter(s => s.nivel === difficulty).length;
+  const modes = [
+    { id: 'offline', label: 'Sin IA · banco offline', sub: `${offlineCount} del nivel · ${SENTENCES.length} en total`, enabled: true },
+    { id: 'ai',      label: 'Con IA',                  sub: configured ? `${PROVIDER_DEFAULTS[provider].label.split(' ')[0]} · ${model}` : 'sin configurar', enabled: configured },
+  ];
+  return `<div style="padding-top:1rem;">
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div style="width:52px;height:52px;background:var(--purple-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 0.75rem;">
+        <i class="ti ti-school" aria-hidden="true" style="font-size:24px;color:var(--purple);"></i>
+      </div>
+      <h1 style="margin-bottom:4px;">SintaxBot</h1>
+      <p style="color:var(--text2);font-size:14px;">Tu tutor de análisis sintáctico para 1º de Bachillerato</p>
+      ${totalAnswered > 0 ? `<p style="font-size:12px;color:var(--text3);margin-top:4px;">${totalAnswered} oraciones practicadas · ${xp} XP acumulados</p>` : ''}
+    </div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <p class="sec-label">Practicamos</p>
+      <div style="display:grid;gap:6px;">${topics.map(t=>`<div style="display:flex;align-items:center;gap:7px;font-size:13px;"><i class="ti ti-check" aria-hidden="true" style="color:var(--purple);font-size:14px;flex-shrink:0;"></i>${t}</div>`).join('')}</div>
+    </div>
+    <p class="sec-label">Modo</p>
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem;">${modes.map(m=>`
+      <button class="diff-btn ${mode===m.id?'active':''}" data-mode="${m.id}" ${m.enabled?'':'disabled style="opacity:0.45;cursor:not-allowed;"'}>
+        <div style="font-weight:500;">${m.label}</div>
+        <div style="font-size:11px;opacity:0.7;">${m.sub}</div>
+      </button>`).join('')}</div>
+    <p class="sec-label">Nivel de dificultad</p>
+    <div style="display:flex;gap:8px;margin-bottom:1.5rem;">${diffs.map(d=>`<button class="diff-btn ${difficulty===d.id?'active':''}" data-diff="${d.id}"><div style="font-weight:500;">${d.label}</div><div style="font-size:11px;opacity:0.7;">${d.sub}</div></button>`).join('')}</div>
+    <button class="btn-p" id="startBtn" style="width:100%;padding:0.75rem;font-size:15px;">Empezar a practicar →</button>
+    <div style="text-align:center;margin-top:0.75rem;font-size:12px;color:var(--text3);">
+      <button class="btn-s" id="changeKeyBtn" style="font-size:12px;">
+        <i class="ti ti-settings" aria-hidden="true"></i> ${configured ? 'Cambiar proveedor / modelo' : 'Configurar IA (opcional)'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderGame() {
+  const isOffline = mode === 'offline';
+  const btnLabel = isOffline ? 'Ver solución →' : 'Enviar análisis';
+  const loadingLabel = isOffline ? 'Cargando...' : 'Evaluando tu análisis...';
+  const hasSel = selStart >= 0;
+  const a = Math.min(selStart, selEnd), b = Math.max(selStart, selEnd);
+  const selWords = hasSel ? currentTokens.slice(a, b + 1).join(' ') : '';
+  const tagCount = studentTags.length;
+  const hint = hasSel
+    ? `Selección: <strong>"${escapeHTML(selWords)}"</strong> — pulsa una etiqueta para asignarla.`
+    : 'Clic en una palabra para seleccionarla. Shift+clic para extender la selección. Clic en una etiqueta para quitarla.';
+  return `<div style="padding-top:0.5rem;">${header()}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+      <h2>Analiza esta oración</h2>
+      <span style="font-size:11px;color:var(--text3);background:var(--bg2);padding:2px 8px;border-radius:99px;border:0.5px solid var(--border);">${difficulty} · ${isOffline ? 'offline' : 'IA'}</span>
+    </div>
+    <div class="sentence-box" role="blockquote">"${currentSentence || '<span class="spinner"></span>'}"</div>
+    ${currentHint ? `<div class="hint-box"><strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">Pista</strong><br>${currentHint}</div>` : ''}
+    <p class="sel-hint">${hint}</p>
+    ${renderTagger(false)}
+    ${renderPalette()}
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:0.75rem;">
+      <button class="btn-s" id="clearSelBtn" ${hasSel ? '' : 'disabled'} style="font-size:12px;padding:5px 10px;">Limpiar selección</button>
+      <button class="btn-s" id="clearTagsBtn" ${tagCount > 0 ? '' : 'disabled'} style="font-size:12px;padding:5px 10px;">Borrar etiquetas (${tagCount})</button>
+    </div>
+    ${loading ? renderLoading(loadingLabel) : renderSubmitBtn(btnLabel, !isOffline && tagCount === 0)}
+  </div>`;
+}
+
+function renderLoading(label) {
+  return `<div style="text-align:center;padding:1rem;"><div class="spinner"></div><p style="font-size:13px;color:var(--text2);margin-top:8px;">${label}</p></div>`;
+}
+function renderSubmitBtn(label, disabled) {
+  return `<button class="btn-p" id="submitBtn" style="width:100%;padding:0.7rem;" ${disabled ? 'disabled' : ''}>${label}</button>`;
+}
+
+function renderFeedback() {
+  if (!feedback) return '';
+  const s = feedback.puntuacion || 0;
+  let chipBg, chipColor;
+  if (s >= 80)      { chipBg = 'var(--ok-bg)';   chipColor = 'var(--ok-text)'; }
+  else if (s >= 60) { chipBg = 'var(--warn-bg)';  chipColor = 'var(--warn-text)'; }
+  else              { chipBg = 'var(--red-bg)';   chipColor = 'var(--red-text)'; }
+  const aciertos = feedback.aciertos || [];
+  const errores  = feedback.errores  || [];
+  const correcta = (feedback.analisis_correcto || '').replace(/\n/g,'<br>');
+  return `<div style="padding-top:0.5rem;">${header()}
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;">
+      <div class="score-chip" style="background:${chipBg};color:${chipColor};">
+        <div style="font-size:26px;font-weight:500;line-height:1;">${s}</div>
+        <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">/ 100</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:2px;">+${feedback.xpGained} XP ganados</div>
+        <div style="font-size:13px;color:var(--text2);">${feedback.animo || '¡Sigue así!'}</div>
+        ${streak >= 2 ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;"><i class="ti ti-flame" aria-hidden="true"></i> Racha de ${streak}</div>` : ''}
+      </div>
+    </div>
+    ${aciertos.length ? `<div class="ok-box"><div style="font-size:12px;font-weight:500;color:var(--green-text);margin-bottom:7px;display:flex;align-items:center;gap:5px;"><i class="ti ti-circle-check" aria-hidden="true"></i>Lo que has hecho bien</div>${aciertos.map(a=>`<div class="fb-item"><i class="ti ti-check" aria-hidden="true" style="color:var(--green-text);font-size:13px;flex-shrink:0;margin-top:1px;"></i><span>${a}</span></div>`).join('')}</div>` : ''}
+    ${errores.length ? `<div class="err-box"><div style="font-size:12px;font-weight:500;color:var(--red-text);margin-bottom:7px;display:flex;align-items:center;gap:5px;"><i class="ti ti-alert-circle" aria-hidden="true"></i>Para mejorar</div>${errores.map(e=>`<div class="fb-item"><i class="ti ti-x" aria-hidden="true" style="color:var(--red-text);font-size:13px;flex-shrink:0;margin-top:1px;"></i><span>${e}</span></div>`).join('')}</div>` : ''}
+    <div style="margin-bottom:1rem;">
+      <p class="sec-label">Explicación</p>
+      <p style="font-size:13px;line-height:1.65;">${feedback.explicacion || ''}</p>
+    </div>
+    <div style="margin-bottom:1.5rem;">
+      <p class="sec-label">Análisis correcto completo</p>
+      <div class="analysis-box">${correcta}</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-p" id="nextBtn" style="flex:1;padding:0.65rem;">Siguiente oración →</button>
+      <button class="btn-s" id="changeDiffBtn">Cambiar nivel</button>
+    </div>
+  </div>`;
+}
+
+function renderFeedbackOffline() {
+  if (!currentSentenceData) return '';
+  const d = currentSentenceData;
+  const tree = renderAnalysisTree(d.analisis);
+  const score = lastScore;
+  const sum = score ? score.summary : { correct:0, partial:0, wrong:0, missing:0, total:0, ratio:0 };
+  const pct = Math.round(sum.ratio * 100);
+  let chipBg, chipColor, verdict;
+  if (pct >= 80)      { chipBg='var(--ok-bg)';   chipColor='var(--ok-text)';   verdict='¡Muy bien!'; }
+  else if (pct >= 40) { chipBg='var(--warn-bg)'; chipColor='var(--warn-text)'; verdict='Bien, pero hay que afinar.'; }
+  else                { chipBg='var(--red-bg)';  chipColor='var(--red-text)';  verdict='Repasa la solución con calma.'; }
+
+  // Items para el board de feedback: tags del alumno (con su estado) + esperados que faltaron
+  const feedbackItems = score ? [
+    ...score.results.map(r => ({ start: r.tag.start, end: r.tag.end, funcion: r.tag.funcion, status: r.status })),
+    ...score.missing.map(m => ({ start: m.span[0], end: m.span[1], funcion: m.funcion, status: 'missing' })),
+  ] : [];
+
+  const reasons = (score?.results || []).filter(r => r.reason).map(r =>
+    `<div class="fb-item"><i class="ti ti-info-circle" aria-hidden="true" style="color:var(--warn-text);font-size:13px;flex-shrink:0;margin-top:1px;"></i><span><strong>"${escapeHTML(currentTokens.slice(r.tag.start, r.tag.end+1).join(' '))}"</strong>: ${escapeHTML(r.reason)}</span></div>`
+  ).join('');
+
+  return `<div style="padding-top:0.5rem;">${header()}
+    <h2 style="margin-bottom:0.75rem;">Resultado</h2>
+    <div class="sentence-box" role="blockquote">"${d.oracion}"</div>
+    <p style="font-size:11px;color:var(--text3);margin-bottom:1rem;"><i class="ti ti-tag" aria-hidden="true"></i> ${d.tipo}</p>
+
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;">
+      <div class="score-chip" style="background:${chipBg};color:${chipColor};">
+        <div style="font-size:26px;font-weight:500;line-height:1;">${pct}</div>
+        <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">%</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:2px;">+${lastXpGained} XP</div>
+        <div style="font-size:13px;color:var(--text2);">${verdict}</div>
+        ${streak >= 2 ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;"><i class="ti ti-flame" aria-hidden="true"></i> Racha de ${streak}</div>` : ''}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1rem;font-size:12px;">
+      <div style="background:var(--ok-bg);color:var(--ok-text);padding:6px 8px;border-radius:var(--radius-sm);text-align:center;"><strong>${sum.correct}</strong><br><span style="font-size:10px;">correctos</span></div>
+      <div style="background:var(--warn-bg);color:var(--warn-text);padding:6px 8px;border-radius:var(--radius-sm);text-align:center;"><strong>${sum.partial}</strong><br><span style="font-size:10px;">parciales</span></div>
+      <div style="background:var(--red-bg);color:var(--red-text);padding:6px 8px;border-radius:var(--radius-sm);text-align:center;"><strong>${sum.wrong}</strong><br><span style="font-size:10px;">incorrectos</span></div>
+      <div style="background:var(--bg3);color:var(--text2);padding:6px 8px;border-radius:var(--radius-sm);text-align:center;border:0.5px dashed var(--border2);"><strong>${sum.missing}</strong><br><span style="font-size:10px;">te faltaron</span></div>
+    </div>
+
+    <p class="sec-label">Tu análisis vs. solución</p>
+    ${feedbackItems.length
+      ? renderTagger(true, feedbackItems)
+      : '<p style="font-size:13px;color:var(--text3);margin:0.5rem 0 1rem;">No has marcado nada.</p>'}
+    <p style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:1rem;">
+      <span style="color:var(--green-text);">■</span> correcto ·
+      <span style="color:var(--warn-text);">■</span> parcial ·
+      <span style="color:var(--red-text);">■</span> incorrecto ·
+      <span style="color:var(--text2);">⌐⌐</span> te faltó
+    </p>
+
+    ${reasons ? `<div class="err-box"><div style="font-size:12px;font-weight:500;color:var(--warn-text);margin-bottom:7px;display:flex;align-items:center;gap:5px;"><i class="ti ti-alert-circle" aria-hidden="true"></i>Detalles</div>${reasons}</div>` : ''}
+
+    <div style="margin-bottom:1rem;">
+      <p class="sec-label">Análisis correcto completo</p>
+      <div class="analysis-box">${tree}</div>
+    </div>
+
+    <div style="margin-bottom:1.25rem;">
+      <p class="sec-label">Explicación</p>
+      <p style="font-size:13px;line-height:1.65;">${d.explicacion}</p>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn-p" id="nextBtn" style="flex:1;padding:0.65rem;">Siguiente oración →</button>
+      <button class="btn-s" id="changeDiffBtn">Volver al inicio</button>
+    </div>
+  </div>`;
+}
+
+// ─── Main render + listeners ──────────────────────────────────────────────────
+function render() {
+  const root = document.getElementById('root');
+  if (!root) return;
+  if (screen === 'config')                root.innerHTML = renderConfig();
+  else if (screen === 'welcome')          root.innerHTML = renderWelcome();
+  else if (screen === 'game')             root.innerHTML = renderGame();
+  else if (screen === 'feedback')         root.innerHTML = renderFeedback();
+  else if (screen === 'feedback-offline') root.innerHTML = renderFeedbackOffline();
+  attachListeners();
+}
+
+function attachListeners() {
+  // Config screen — provider switch updates defaults
+  const providerInput = document.getElementById('providerInput');
+  if (providerInput) providerInput.addEventListener('change', () => {
+    const oldDef = PROVIDER_DEFAULTS[provider];
+    const newId = providerInput.value;
+    const newDef = PROVIDER_DEFAULTS[newId];
+    const urlInput = document.getElementById('baseUrlInput');
+    const modelInput = document.getElementById('modelInput');
+    // Only swap if user hadn't customized away from the previous defaults
+    if (urlInput.value === oldDef.url || urlInput.value === '') urlInput.value = newDef.url;
+    if (modelInput.value === oldDef.model || modelInput.value === '') modelInput.value = newDef.model;
+    document.getElementById('keyHint').innerHTML = newDef.keyHint;
+    document.getElementById('keyOptional').textContent = newDef.keyRequired ? '' : '(opcional)';
+    const keyIn = document.getElementById('apiKeyInput');
+    keyIn.placeholder = newDef.keyRequired ? 'sk-ant-...' : 'déjala vacía para Ollama/local';
+    provider = newId;
+  });
+
+  const cancelConfigBtn = document.getElementById('cancelConfigBtn');
+  if (cancelConfigBtn) cancelConfigBtn.addEventListener('click', () => { screen = 'welcome'; render(); });
+
+  // Config screen — save
+  const saveKeyBtn = document.getElementById('saveKeyBtn');
+  if (saveKeyBtn) saveKeyBtn.addEventListener('click', () => {
+    const newProvider = document.getElementById('providerInput')?.value || provider;
+    const newUrl = document.getElementById('baseUrlInput')?.value?.trim();
+    const newModel = document.getElementById('modelInput')?.value?.trim();
+    const newKey = document.getElementById('apiKeyInput')?.value?.trim() || '';
+    const def = PROVIDER_DEFAULTS[newProvider];
+    if (!newUrl) { alert('Introduce la URL del endpoint.'); return; }
+    if (!/^https?:\/\//i.test(newUrl)) { alert('La URL debe empezar por http:// o https://'); return; }
+    if (!newModel) { alert('Introduce el nombre del modelo.'); return; }
+    if (def.keyRequired && !newKey) { alert('Este proveedor requiere una clave de API.'); return; }
+    provider = newProvider;
+    baseUrl = newUrl;
+    model = newModel;
+    apiKey = newKey;
+    configured = true;
+    saveState();
+    screen = 'welcome';
+    render();
+  });
+
+  // Welcome / feedback-offline screens — buttons share .diff-btn styling
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      if (btn.dataset.diff) { difficulty = btn.dataset.diff; saveState(); render(); }
+      else if (btn.dataset.mode) { mode = btn.dataset.mode; saveState(); render(); }
+    });
+  });
+  const startBtn = document.getElementById('startBtn');
+  if (startBtn) startBtn.addEventListener('click', generateSentence);
+  const changeKeyBtn = document.getElementById('changeKeyBtn');
+  if (changeKeyBtn) changeKeyBtn.addEventListener('click', () => { screen = 'config'; render(); });
+
+  // Game screen — token clicks (selección)
+  // Lógica: el primer clic fija el "ancla" (selStart=selEnd=i). El siguiente
+  // clic extiende el rango usando el ancla como uno de los extremos. Volver
+  // a clicar el único token seleccionado lo deselecciona. Clic con shift hace
+  // lo mismo explícitamente.
+  document.querySelectorAll('.board-wrapper:not([data-readonly]) .token').forEach(btn => {
+    btn.addEventListener('click', (ev) => {
+      const i = parseInt(btn.dataset.tok, 10);
+      if (Number.isNaN(i)) return;
+      if (selStart < 0) {
+        selStart = i; selEnd = i;
+      } else if (selStart === i && selEnd === i) {
+        // Deseleccionar el ancla
+        resetSelection();
+      } else {
+        // Extender desde el ancla hasta el token clicado
+        selEnd = i;
+      }
+      render();
+    });
+  });
+
+  // Game screen — paleta (crear etiqueta)
+  document.querySelectorAll('.palette-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled || selStart < 0) return;
+      const a = Math.min(selStart, selEnd), b = Math.max(selStart, selEnd);
+      studentTags.push({ start: a, end: b, funcion: btn.dataset.label });
+      resetSelection();
+      render();
+    });
+  });
+
+  // Game screen — clic en etiqueta para quitarla (no readonly)
+  document.querySelectorAll('.board-wrapper:not([data-readonly]) .tag-bracket').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = parseInt(el.dataset.tagIdx, 10);
+      if (Number.isNaN(idx)) return;
+      studentTags.splice(idx, 1);
+      render();
+    });
+  });
+
+  // Game screen — limpiar selección / borrar todos los tags
+  const clearSelBtn = document.getElementById('clearSelBtn');
+  if (clearSelBtn) clearSelBtn.addEventListener('click', () => { resetSelection(); render(); });
+  const clearTagsBtn = document.getElementById('clearTagsBtn');
+  if (clearTagsBtn) clearTagsBtn.addEventListener('click', () => {
+    if (!studentTags.length || confirm('¿Borrar todas las etiquetas asignadas?')) {
+      studentTags = []; resetSelection(); render();
+    }
+  });
+
+  // Game screen — submit branches on mode
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.addEventListener('click', () => {
+    if (mode === 'offline') {
+      showOfflineSolution();
+    } else if (studentTags.length) {
+      evaluateAnswer(serializeStudentTags());
+    }
+  });
+
+  // Feedback screen
+  const nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', () => { feedback = null; generateSentence(); });
+  const changeDiffBtn = document.getElementById('changeDiffBtn');
+  if (changeDiffBtn) changeDiffBtn.addEventListener('click', () => { screen = 'welcome'; render(); });
+
+  // Header reset
+  const resetXpBtn = document.getElementById('resetXpBtn');
+  if (resetXpBtn) resetXpBtn.addEventListener('click', () => {
+    if (confirm('¿Reiniciar todo el progreso (XP y oraciones)?')) {
+      xp = 0; streak = 0; totalAnswered = 0; saveState(); render();
+    }
+  });
+
+  // Enter key on API key input
+  const apiInput = document.getElementById('apiKeyInput');
+  if (apiInput) apiInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveKeyBtn?.click(); });
+}
+
+render();
+</script>
+</body>
+</html>
