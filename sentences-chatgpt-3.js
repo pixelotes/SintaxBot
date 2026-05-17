@@ -128,7 +128,7 @@ analisis: [
 explicacion: 'La conjunción "pero" une dos proposiciones que expresan contraste. La segunda acción impide o dificulta la primera. Ambas proposiciones son independientes.'
 },
 {
-id: 's01',
+id: 's34',
 nivel: 'principiante',
 oracion: 'Marta dijo que llegaría tarde.',
 tipo: 'Oración compuesta subordinada sustantiva de CD',
@@ -157,7 +157,7 @@ analisis: [
 explicacion: 'La subordinada sustantiva funciona como CD del verbo "dijo". Puede sustituirse por "lo": "Marta lo dijo". El nexo "que" introduce la subordinada.'
 },
 {
-id: 's02',
+id: 's35',
 nivel: 'principiante',
 oracion: 'Todos pensaban que el examen sería fácil.',
 tipo: 'Oración compuesta subordinada sustantiva de CD',
@@ -189,7 +189,7 @@ analisis: [
 explicacion: 'La subordinada completa el significado del verbo "pensaban". Funciona como complemento directo y puede sustituirse por "eso". El nexo "que" no tiene función dentro de la subordinada.'
 },
 {
-id: 's03',
+id: 's36',
 nivel: 'principiante',
 oracion: 'Es importante que estudies cada día.',
 tipo: 'Oración compuesta subordinada sustantiva de sujeto',
@@ -217,7 +217,7 @@ analisis: [
 explicacion: 'La subordinada sustantiva actúa como sujeto de la oración. Puede sustituirse por "eso": "Eso es importante". El verbo principal aparece en construcción impersonal.'
 },
 {
-id: 's04',
+id: 's37',
 nivel: 'principiante',
 oracion: 'Carlos insistió en que lo acompañáramos.',
 tipo: 'Oración compuesta subordinada sustantiva de CRég',
@@ -247,7 +247,7 @@ analisis: [
 explicacion: 'La subordinada depende del verbo "insistir en", que necesita una preposición. Toda la subordinada funciona como complemento de régimen. El nexo "que" introduce el contenido de la insistencia.'
 },
 {
-id: 's05',
+id: 's38',
 nivel: 'principiante',
 oracion: 'La verdad es que estoy cansado.',
 tipo: 'Oración compuesta subordinada sustantiva de atributo',
@@ -277,7 +277,7 @@ analisis: [
 explicacion: 'La subordinada sustantiva funciona como atributo del verbo "es". Expresa el contenido que se atribuye al sujeto "la verdad". El nexo "que" introduce la subordinada.'
 },
 {
-id: 's06',
+id: 's39',
 nivel: 'principiante',
 oracion: 'El chico que canta es mi vecino.',
 tipo: 'Oración compuesta subordinada adjetiva (de relativo)',
@@ -305,7 +305,7 @@ analisis: [
 explicacion: 'La subordinada adjetiva modifica al sustantivo "chico". El relativo "que" funciona como sujeto del verbo "canta". La subordinada sirve para identificar al antecedente.'
 },
 {
-id: 's07',
+id: 's40',
 nivel: 'principiante',
 oracion: 'La película que vimos ayer era muy divertida.',
 tipo: 'Oración compuesta subordinada adjetiva (de relativo)',
@@ -337,7 +337,7 @@ analisis: [
 explicacion: 'La subordinada adjetiva complementa al sustantivo "película". El relativo "que" funciona como CD del verbo "vimos". La subordinada especifica de qué película se habla.'
 },
 {
-id: 's08',
+id: 's41',
 nivel: 'principiante',
 oracion: 'Fuimos al parque donde juegan los niños.',
 tipo: 'Oración compuesta subordinada adjetiva (de relativo)',
@@ -369,7 +369,7 @@ analisis: [
 explicacion: 'La subordinada adjetiva modifica al sustantivo "parque". El relativo "donde" aporta un significado de lugar y equivale a "en el que". La subordinada describe al antecedente.'
 },
 {
-id: 's09',
+id: 's42',
 nivel: 'principiante',
 oracion: 'No salimos porque hacía mucho frío.',
 tipo: 'Oración compuesta subordinada adverbial temporal/locativa/modal/causal/final/condicional/concesiva/consecutiva/comparativa',
@@ -397,7 +397,7 @@ analisis: [
 explicacion: 'La subordinada adverbial causal explica la razón de la acción principal. El nexo "porque" introduce la causa. Toda la subordinada funciona como complemento circunstancial de causa.'
 },
 {
-id: 's10',
+id: 's43',
 nivel: 'principiante',
 oracion: 'Te llamé para que vinieras temprano.',
 tipo: 'Oración compuesta subordinada adverbial temporal/locativa/modal/causal/final/condicional/concesiva/consecutiva/comparativa',
@@ -427,7 +427,7 @@ analisis: [
 explicacion: 'La subordinada adverbial final expresa el objetivo de la acción principal. El nexo "para que" introduce la finalidad. La subordinada funciona como complemento circunstancial de finalidad.'
 },
 {
-id: 's11',
+id: 's44',
 nivel: 'principiante',
 oracion: 'Si estudias más, aprobarás el examen.',
 tipo: 'Oración compuesta subordinada adverbial temporal/locativa/modal/causal/final/condicional/concesiva/consecutiva/comparativa',
@@ -455,4 +455,4 @@ analisis: [
 ],
 explicacion: 'La subordinada adverbial condicional expresa una condición necesaria. El nexo "si" introduce la hipótesis. La acción principal depende del cumplimiento de la subordinada.'
 }
-]
+]);
